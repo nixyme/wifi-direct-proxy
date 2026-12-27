@@ -84,7 +84,7 @@ def register(previous=None):
             return
         task(
             """
-            $action = New-ScheduledTaskAction -Execute $env:WDP_PYTHON -Argument ('-E -s -B "' + $env:WDP_SCRIPT + '" run') -WorkingDirectory $env:WDP_DIR
+            $action = New-ScheduledTaskAction -Execute $env:WDP_PYTHON -Argument ('-E -s -B "' + $env:WDP_SCRIPT + '" run')
             $trigger = New-ScheduledTaskTrigger -AtLogOn -User $sid
             $principal = New-ScheduledTaskPrincipal -UserId $sid -LogonType Interactive -RunLevel Limited
             $settings = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -RestartCount 3 -RestartInterval (New-TimeSpan -Minutes 1) -MultipleInstances IgnoreNew
@@ -92,7 +92,6 @@ def register(previous=None):
         """,
             WDP_PYTHON=sys.executable,
             WDP_SCRIPT=str(APP / "wifi.py"),
-            WDP_DIR=str(APP),
         )
         return
     DEFINITION.parent.mkdir(parents=True, exist_ok=True)
@@ -156,9 +155,16 @@ def start():
 
 def stop():
     if sys.platform == "win32":
-        task(
-            "if ($task -and $task.State -eq 'Running') { Stop-ScheduledTask -TaskName $name }"
-        )
+        task("""
+            if ($task -and $task.State -eq 'Running') {
+                Stop-ScheduledTask -TaskName $name
+                $deadline = [DateTime]::UtcNow.AddSeconds(10)
+                while ((Get-ScheduledTask -TaskName $name).State -eq 'Running') {
+                    if ([DateTime]::UtcNow -gt $deadline) { throw 'Proxy task did not stop' }
+                    Start-Sleep -Milliseconds 150
+                }
+            }
+        """)
     elif sys.platform == "linux":
         if DEFINITION.exists():
             systemctl("stop", DEFINITION.name)

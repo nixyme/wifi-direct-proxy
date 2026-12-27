@@ -43,6 +43,22 @@ FILES = ("wifi.py", "relay.py", "network.py", "startup.py", ".env.example")
 LOGS = ("proxy.log", "proxy.log.1", "proxy.log.2", "startup.log")
 
 
+def move_installation(destination):
+    # Task Scheduler can report Ready before Windows releases the log file.
+    deadline = time.monotonic() + 5
+    while True:
+        try:
+            APP.rename(destination)
+            return
+        except PermissionError as error:
+            if (
+                getattr(error, "winerror", None) not in (5, 32)
+                or time.monotonic() >= deadline
+            ):
+                raise
+            time.sleep(0.1)
+
+
 def install(port, interface):
     if APP.is_symlink():
         raise ValueError("Refusing to overwrite a symlink")
@@ -94,7 +110,7 @@ def install(port, interface):
         stop()
         try:
             if previous:
-                APP.rename(backup)
+                move_installation(backup)
                 for name in LOGS:
                     if (backup / name).is_file():
                         shutil.copyfile(backup / name, stage / name)
@@ -104,7 +120,7 @@ def install(port, interface):
         except Exception:
             stop()
             if APP.exists() and not stage.exists():
-                APP.rename(stage)
+                move_installation(stage)
             if previous:
                 if backup.exists():
                     backup.rename(APP)

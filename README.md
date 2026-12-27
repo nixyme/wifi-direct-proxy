@@ -1,15 +1,17 @@
-# Wi-Fi Direct Proxy · Mac 应用直连助手
+# Wi-Fi Direct Proxy · 应用直连助手
+
+**Windows 10/11 · Linux · macOS** ｜ [手动安装](#1-安装) · [代理设置](#2-只改需要直连的应用) · [管理与卸载](#自启动与日常管理)
 
 ## 用 Codex 自动安装并启动
 
-在要使用代理的 **Mac 上打开 Codex 桌面版或 CLI**，选择本机工作目录，把下面整段复制到对话中发送。无需提前下载项目。安装完成后，把 Codex 返回的地址填进[应用的手动代理设置](#2-只改需要直连的应用)。
+在要使用代理的**电脑上打开 Codex**，选择本机工作目录，把下面整段复制到对话中发送。无需提前下载项目。安装完成后，把 Codex 返回的地址填进[应用的手动代理设置](#2-只改需要直连的应用)。
 
 ```text
-请在这台 Mac 上帮我安装并启动 Wi-Fi Direct Proxy，设置为当前用户登录后自动运行。请直接执行和验证，遇到需要我授权的操作时再提示我。
+请在这台电脑上帮我安装并启动 Wi-Fi Direct Proxy，设置为当前用户登录后自动运行。请直接执行和验证，遇到需要我授权的操作时再提示我。
 
-1. 检查 macOS、Wi-Fi 连接和 Python 3.9+。从 https://github.com/nixyme/wifi-direct-proxy 获取最新正式版，使用独立目录，避免覆盖已有文件。先读 README 和安装脚本。
-2. 保持 VPN 连接，不改系统或其他应用的代理设置，不用 sudo。若本项目已安装，保留已有配置并启动服务。首次安装时运行 python3 wifi.py install。若 18763 已被占用，保留原服务，选一个空闲端口并用 --port 指定。
-3. 运行 python3 wifi.py status 和 python3 wifi.py check，核对服务状态、实际端口、Wi-Fi 网卡和网站响应。若失败，检查日志并尝试修复。仍无法启动时，告诉我具体原因和需要我做的操作。
+1. 检查本机系统、Wi-Fi、curl 和 Python 3.9+。从 https://github.com/nixyme/wifi-direct-proxy 获取最新正式版，使用独立目录，避免覆盖已有文件。先读 README 和安装脚本。Windows 用 py -3，Linux 和 macOS 用 python3。
+2. 保持 VPN 连接，不改系统或其他应用的代理设置，不提权。若本项目已安装，保留已有配置并启动服务。首次安装时运行 wifi.py install。若 18763 已被占用，保留原服务，选一个空闲端口并用 --port 指定。自动识别失败时用 --interface 指定实际 Wi-Fi 网卡，Windows 填 ifIndex，其他系统填网卡名。
+3. 运行 wifi.py status 和 wifi.py check，核对服务状态、实际端口、Wi-Fi 网卡和网站响应。若失败，检查日志并尝试修复。仍无法启动时，告诉我具体原因和需要我做的操作。
 4. 验证成功后，给我一个可以直接复制到应用里的完整 HTTP 代理地址，注明账号和密码留空，并告诉我如何暂停和恢复服务。
 ```
 
@@ -17,7 +19,7 @@
 
 ![指定应用通过本机 HTTP 代理走 Wi-Fi，其他应用沿用原有网络规则](docs/routes.png)
 
-**VPN 一直开着，语音输入却时好时坏？** 如果关掉 VPN 就能恢复，可以只给出问题的应用换一条连接路径。这个小工具在 Mac 上启动一个本机 HTTP 代理，把应用交给它的 TCP 连接绑定到 Wi-Fi 网卡。其他应用继续使用原来的网络设置。
+**VPN 一直开着，语音输入却时好时坏？** 如果关掉 VPN 就能恢复，可以只给出问题的应用换一条连接路径。这个小工具在电脑上启动一个本机 HTTP 代理，把应用交给它的 TCP 连接绑定到 Wi-Fi 网卡。其他应用继续使用原来的网络设置。
 
 项目源自一次闪电说的故障排查。语音服务偶尔卡在 TLS 握手，录完一句话却等不到文字。把闪电说的手动代理指向本机后，火山语音、DeepSeek 和小米 MiMo 都完成了实际转写。这个案例使用的是项目的前身。[查看适用场景与实测数据](#效果如何)
 
@@ -25,23 +27,32 @@
 
 ### 1. 安装
 
-需要一台已连接 Wi-Fi 的 Mac 和 Python 3.9 或更高版本。先在终端运行 `python3 --version`。没有 Python 时可从 [Python 官网](https://www.python.org/downloads/macos/) 安装。工具只用标准库和 macOS 自带的命令，无需 sudo。
+连接 Wi-Fi，准备 [Python 3.9+](https://www.python.org/downloads/) 和 curl。用普通用户运行，无需安装 Python 第三方包。
 
-[下载 v1.0.1 ZIP](https://github.com/nixyme/wifi-direct-proxy/archive/refs/tags/v1.0.1.zip) 并解压。打开终端，输入 `cd `（末尾留一个空格），把解压后的文件夹拖进终端，按回车。也可以用 Git 获取同一版本。
+[下载 v1.1.0 ZIP](https://github.com/nixyme/wifi-direct-proxy/archive/refs/tags/v1.1.0.zip) 并解压。在解压后的项目目录打开终端。也可以用 Git 获取同一版本。
 
 ```sh
-git clone --branch v1.0.1 https://github.com/nixyme/wifi-direct-proxy.git
+git clone --branch v1.1.0 https://github.com/nixyme/wifi-direct-proxy.git
 cd wifi-direct-proxy
 ```
 
-在项目目录运行下面两行。安装器会复制脚本到当前用户的资源库，并注册登录自启动。
+安装器会复制脚本到当前用户的目录并注册登录自启动。按系统选择一组命令。
+
+**Windows 10/11** 在 PowerShell 运行，需启用任务计划程序和 NetAdapter 模块。若使用的是 `python` 命令，把下文的 `py -3` 换成 `python`。
+
+```powershell
+py -3 wifi.py install
+py -3 wifi.py check
+```
+
+**Linux 与 macOS** 在终端运行。Linux 需要可用的 `systemctl --user`，建议使用 5.7 或更新的内核。
 
 ```sh
 python3 wifi.py install
 python3 wifi.py check
 ```
 
-看到 `Listener: reachable` 和 `HTTP 200`，说明本机代理已启动，测试网站也能访问。若默认端口已被占用，运行 `python3 wifi.py install --port 18764`，后续在应用里填实际端口。
+看到 `Listener: reachable` 和 `HTTP 200`，说明本机代理已启动，测试网站也能访问。若默认端口已被占用，在安装命令末尾加 `--port 18764`，后续在应用里填实际端口。下文的 `python3` 在 Windows 上换成 `py -3`。
 
 ### 2. 只改需要直连的应用
 
@@ -60,13 +71,9 @@ python3 wifi.py check
 
 ### 3. 用应用本身验证
 
-以闪电说为例，录一句话，确认文字正常出现。再看最近几条连接记录。
+在应用里发起一次请求，例如用闪电说录一句话，确认文字正常出现。运行 `python3 wifi.py status`，打开输出中 `Log` 指向的文件，查看最近几条连接记录。
 
-```sh
-tail -n 8 "$HOME/Library/Application Support/WiFiDirectProxy/proxy.log"
-```
-
-录音时出现 `connected CONNECT` 和 `interface=en0`，说明代理已通过指定网卡建立连接。网卡名以你自己的 Mac 为准。日志中的 `setup_ms` 是 DNS 查询和 TCP 建连耗时，完整转写时间还取决于服务端。
+请求时出现 `connected CONNECT` 或 `connected HTTP`，说明代理已建立连接。核对 `interface` 是否是你的 Wi-Fi 网卡。日志中的 `setup_ms` 是 DNS 查询和 TCP 建连耗时，完整转写时间还取决于服务端。
 
 ## 效果如何
 
@@ -85,7 +92,13 @@ python3 benchmark.py https://example.com/ --rounds 10
 
 ## 自启动与日常管理
 
-安装后，macOS 在**当前用户登录时**启动代理。进程意外退出时，launchd 会重新拉起它。关机后需要先登录桌面。安装目录独立于下载目录，保留 Python 解释器即可。
+安装后，代理随**当前用户登录**启动。安装目录独立于下载目录，保留 Python 解释器即可。
+
+| 系统 | 自启动方式 | 安装目录 |
+| --- | --- | --- |
+| Windows | 任务计划程序，任务名以 `WiFiDirectProxy-` 开头 | `%LOCALAPPDATA%\WiFiDirectProxy` |
+| Linux | 用户级 systemd，`wifi-direct-proxy.service` | `~/.local/share/WiFiDirectProxy`，设置了 `XDG_DATA_HOME` 时以它为准 |
+| macOS | LaunchAgent，`io.github.wifidirect.proxy` | `~/Library/Application Support/WiFiDirectProxy` |
 
 | 操作 | 在项目目录执行 |
 | --- | --- |
@@ -97,16 +110,14 @@ python3 benchmark.py https://example.com/ --rounds 10
 | 升级并保留配置 | 在新版本目录运行 `python3 wifi.py install` |
 | 卸载 | 先恢复应用原有代理设置，再运行 `python3 wifi.py uninstall` |
 
-卸载会移除本工具的 LaunchAgent、安装文件、配置和日志。删除下载目录后，仍可使用安装目录里的管理脚本。
+卸载会移除本工具的登录服务、安装文件、配置和日志。删除下载目录后，仍可使用上表安装目录里的管理脚本。升级旧版本时，从新下载的目录运行安装命令。
 
-```sh
-python3 "$HOME/Library/Application Support/WiFiDirectProxy/wifi.py" status
-```
+Linux 没有用户级 systemd 时，可以在项目目录运行 `python3 wifi.py run` 前台启动，按 Ctrl+C 结束。前台模式使用同目录的 `.env`，缺省时读取 `.env.example`，日志直接显示在终端。用应用访问网站验证连接。
 
 ## 原理与边界
 
 - **连接**　只在本机 `127.0.0.1` 监听，无需密码。支持普通 HTTP 和 HTTPS 使用的 CONNECT 隧道。HTTPS 内容由应用和网站端到端加密，工具无需安装证书。普通 HTTP 内容仍为明文。
-- **出口**　macOS 的 `IP_BOUND_IF` 和 `IPV6_BOUND_IF` 将连接绑定到指定网卡。通过本地代理发出的请求不会根据域名自动分流。强制全局隧道、网络过滤器或 VPN 的断网保护仍可能阻止连接。
+- **出口**　Windows 用 Winsock 的 `IP_UNICAST_IF` 和 `IPV6_UNICAST_IF`，Linux 用 `SO_BINDTODEVICE`，macOS 用 `IP_BOUND_IF` 和 `IPV6_BOUND_IF`。通过本地代理发出的请求不会根据域名自动分流。强制全局隧道、网络过滤器或 VPN 的断网保护仍可能阻止连接。
 - **域名**　默认通过 Wi-Fi 向阿里公共 DNS 的 HTTPS 接口查询域名，短时缓存结果。DNS 服务商会收到查询的域名。内网域名可能无法解析，请让企业内网应用沿用原网络。
 - **范围**　适用于能设置 HTTP 代理的应用。SOCKS、UDP、QUIC、BT 和 Tailscale 设备路由需要各自的网络配置。只提供系统代理选项的应用建议保留原设置。
 - **日志**　默认隐藏目标域名，记录连接类型、端口、网卡和耗时。连接日志最多保留三个约 1 MiB 的文件。开启域名记录后，分享日志前请先检查内容。
@@ -115,15 +126,21 @@ python3 "$HOME/Library/Application Support/WiFiDirectProxy/wifi.py" status
 
 **代理开了，应用还是超时？** 先运行 `python3 wifi.py check`。出现 502 时检查 Wi-Fi 和 DNS。若测试网站能打开，换成目标服务的公开地址再试。401 或 404 说明服务器给出了响应，业务授权和接口路径仍需单独检查。
 
-**找不到 Wi-Fi 网卡？** 运行 `networksetup -listallhardwareports`，找到 Wi-Fi 下的 Device。编辑安装目录的 `.env`，把 `WIFI_INTERFACE=` 改为实际值，如 `WIFI_INTERFACE=en0`，再重启。留空时自动识别。
+**找不到 Wi-Fi 网卡？** 先按下表找到当前使用的无线网卡。把对应值填在安装命令的 `--interface` 后面，例如 `py -3 wifi.py install --interface 12`。已安装时也可以修改安装目录中的 `.env`，把 `WIFI_INTERFACE=` 后面填上对应值，再运行 `restart`。留空时自动识别。
+
+| 系统 | 查询命令 | 填写示例 |
+| --- | --- | --- |
+| Windows | `Get-NetAdapter -Physical`，查看 Wi-Fi 的 ifIndex | `12` |
+| Linux | `ip -br link`，查看无线网卡名 | `wlp2s0` |
+| macOS | `networksetup -listallhardwareports`，查看 Wi-Fi 的 Device | `en0` |
 
 **如何修改 DNS 或记录域名？** 在同一份 `.env` 中成对修改 `DOH_HOST` 和 `DOH_IP`。服务需提供带有效 TLS 证书的 `/resolve` JSON 接口，使用 IPv4 地址引导连接。把 `LOG_HOSTS=1` 可临时记录域名。修改后执行 `restart`。默认值见 [配置模板](.env.example)。
 
-**启动失败？** 检查 Python 路径和端口占用，查看安装目录的 `startup.log`。升级或更换 Python 后重新执行安装命令，更新 LaunchAgent 中的解释器路径。
+**启动失败？** 检查 Python 路径和端口占用。Windows 在任务计划程序查看上次运行结果，Linux 运行 `journalctl --user -u wifi-direct-proxy.service -n 30`，macOS 查看安装目录的 `startup.log`。更换 Python 后重新执行安装命令，更新登录服务中的解释器路径。
 
 ## 开发与反馈
 
-运行 `python3 -m unittest -v` 可在 Mac 上测试 HTTP POST、CONNECT 双向转发、防回环、非法请求和 DNS 回退。测试使用本机回环地址，无需联网。
+运行 `python3 -m unittest -v` 可测试 HTTP POST、CONNECT 双向转发、防回环、非法请求和 DNS 回退。测试使用本机回环地址，无需联网。[三平台自动化测试](https://github.com/nixyme/wifi-direct-proxy/actions) 还会在独立环境中验证登录服务的安装、升级、停止、启动、重启与卸载。
 
 欢迎在 [Issues](https://github.com/nixyme/wifi-direct-proxy/issues) 分享应用名称、macOS 版本、VPN 模式和切换前后的结果。请去掉账号、密钥和内部地址。
 
