@@ -1,41 +1,61 @@
-# Wi-Fi Direct Proxy — per-app VPN split tunneling on Windows, Linux and macOS
+# Wi-Fi Direct Proxy · Per-app VPN split tunneling over Wi-Fi
 
-[中文说明](README.md) · [Project website](https://nixyme.github.io/wifi-direct-proxy/en/) · [Download](https://github.com/nixyme/wifi-direct-proxy/releases/latest)
+[简体中文](README.md) · **English** · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
-Keep your VPN connected while a voice transcription tool, download manager or other app uses your Wi-Fi connection. Set the app's HTTP proxy to `http://127.0.0.1:18763`. Wi-Fi Direct Proxy binds the outgoing TCP connections to a network interface and leaves other apps' settings alone.
+[Website](https://nixyme.github.io/wifi-direct-proxy/en/) · [Download](https://github.com/nixyme/wifi-direct-proxy/releases/latest) · [Report an issue](https://github.com/nixyme/wifi-direct-proxy/issues) · [MIT](LICENSE)
 
-## Install and verify
+If transcription or downloads keep timing out, route that app’s HTTP and HTTPS traffic through your wireless adapter. Other apps keep their network settings.
 
-Connect to Wi-Fi and use Python 3.9+ and curl. Download the latest release, extract it and open a terminal in the project directory.
+## Install with Codex
 
-**Windows 10/11** uses Task Scheduler and PowerShell's NetAdapter module.
+Paste this prompt into Codex on the computer that will run the proxy.
+
+```text
+Install Wi-Fi Direct Proxy from the latest release at https://github.com/nixyme/wifi-direct-proxy. Read the README and installer, check Wi-Fi, Python 3.9+ and curl, then install for my user and verify with status and check. Keep my VPN connected and leave system and app settings alone. Report the proxy URL, selected adapter and how to stop and restart it. Explain any failure.
+```
+
+## Manual installation
+
+Connect to Wi-Fi, download and extract the latest ZIP, and open a terminal in that directory. Use Python 3.9+ and curl as a regular user.
+
+### Windows 10/11
 
 ```powershell
 py -3 wifi.py install
-py -3 wifi.py check
+py -3 wifi.py check --lang en
 ```
 
-**Linux and macOS** use a systemd user service and a LaunchAgent respectively.
+Task Scheduler starts the proxy at login. If detection fails, run `Get-NetAdapter -Physical` in PowerShell and append `--interface 12` to `install`, replacing 12 with your adapter’s ifIndex.
+
+### Linux · macOS
 
 ```sh
 python3 wifi.py install
-python3 wifi.py check
+python3 wifi.py check --lang en
 ```
 
-On Linux without systemd, use `python3 wifi.py run` in the foreground. To specify an interface, add `--interface` and its name, or the Windows adapter's numeric ifIndex, to the install command. Use `--port 18764` if the default port is busy.
+Linux uses a systemd user service. Without systemd, run `python3 wifi.py run` in the foreground. macOS uses a LaunchAgent. To choose an interface, append `--interface wlp2s0` or `--interface en0` to `install`, using your adapter’s name.
 
 ## Configure one app
 
-Choose **HTTP** even for HTTPS sites. Use host `127.0.0.1`, the port printed by the installer and no credentials. Make a request in the app and inspect the log path from `wifi.py status`. Switch back to the original setting if the app needs a route provided by the VPN.
+Select HTTP even for HTTPS sites. Enter `http://127.0.0.1:18763` and leave credentials blank. If the port is busy, add `--port 18764` to `install` and use that port in the app.
 
-## Compare routes
+## Check the connection
 
-Run `python3 benchmark.py https://example.com/ --rounds 10` with your target URL and optional `--port`. Compare success rates and median request times. A different route can improve a particular connection and slow down another.
+Make a request in the app, then run `status` with the same Python command. Check the log for the interface used. Compare success rates and median times with the command below, replacing the URL and port as needed.
+
+```sh
+python3 wifi.py status --lang en
+python3 benchmark.py https://example.com/ --rounds 10 --port 18763
+```
+
+```powershell
+py -3 wifi.py status --lang en
+py -3 benchmark.py https://example.com/ --rounds 10 --port 18763
+```
 
 ## Manage the service
 
-Run `wifi.py status`, `stop`, `start`, `restart` or `uninstall` with the same Python command. Restore your app's proxy settings before uninstalling. Reinstalling from the new release preserves the existing configuration.
+Use `stop`, `start` or `restart` in place of `status`. Reinstall to update and keep the configuration. Restore the app’s original proxy settings before running `uninstall`.
 
-The proxy listens on loopback only. It supports HTTP and HTTPS CONNECT, with DNS over HTTPS via AliDNS by default. It does not handle UDP, SOCKS or system-wide traffic. VPN kill switches and enforced tunnels may prevent a direct route. Use it where your network policy allows.
-
-[Source and issue tracker](https://github.com/nixyme/wifi-direct-proxy) · [MIT license](LICENSE)
+The proxy listens only on loopback and forwards TCP via HTTP and HTTPS CONNECT. It uses AliDNS for DNS over HTTPS by default. UDP and SOCKS are unsupported. VPN kill switches or mandatory tunnels can block direct connections.

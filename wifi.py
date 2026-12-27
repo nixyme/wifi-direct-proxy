@@ -11,6 +11,8 @@ import tempfile
 import time
 from pathlib import Path
 
+import messages
+from messages import message
 import startup
 from startup import APP, LOG, running, stop
 from relay import Config, LOOPBACK, serve
@@ -24,7 +26,7 @@ def start(port):
         if listening(port) and running():
             return
         time.sleep(0.1)
-    raise RuntimeError(f"Proxy failed to start. Check {LOG}")
+    raise RuntimeError(message("failed", log=LOG))
 
 
 def listening(port):
@@ -36,10 +38,20 @@ def listening(port):
 
 
 def configuration():
-    return Config.read(APP / ".env")
+    try:
+        return Config.read(APP / ".env")
+    except FileNotFoundError as error:
+        raise RuntimeError(message("missing")) from error
 
 
-FILES = ("wifi.py", "relay.py", "network.py", "startup.py", ".env.example")
+FILES = (
+    "wifi.py",
+    "relay.py",
+    "network.py",
+    "startup.py",
+    "messages.py",
+    ".env.example",
+)
 LOGS = ("proxy.log", "proxy.log.1", "proxy.log.2", "startup.log")
 
 
@@ -103,9 +115,7 @@ def install(port, interface):
         (stage / ".env").write_text("\n".join(settings) + "\n")
         config = Config.read(stage / ".env")
         if listening(config.port) and not (active and config.port == old_port):
-            raise ValueError(
-                f"Port {config.port} is occupied. Choose --port 18764 or another free port."
-            )
+            raise ValueError(message("busy", port=config.port))
         backup = Path(temp) / "old"
         stop()
         try:
@@ -135,18 +145,20 @@ def install(port, interface):
 
 def status():
     config = configuration()
-    print(f"Proxy: http://{LOOPBACK}:{config.port}")
-    print(f"Interface: {config.interface} | DNS: {config.doh_host}")
-    print(f"Service: {'loaded' if running() else 'stopped'}")
-    print(f"Listener: {'reachable' if listening(config.port) else 'unavailable'}")
-    print(f"Log: {LOG}")
+    print(f"{message('proxy')}: http://{LOOPBACK}:{config.port}")
+    print(f"{message('adapter')}: {config.interface} | DNS: {config.doh_host}")
+    print(f"{message('service')}: {message('loaded' if running() else 'stopped')}")
+    print(
+        f"{message('listener')}: {message('reachable' if listening(config.port) else 'unavailable')}"
+    )
+    print(f"{message('log')}: {LOG}")
 
 
 def check(url):
     config = configuration()
     address = f"http://{LOOPBACK}:{config.port}"
     if not running() or not listening(config.port):
-        raise RuntimeError("Service not running. Run start first.")
+        raise RuntimeError(message("offline"))
     result = subprocess.run(
         [
             "curl.exe" if sys.platform == "win32" else "curl",
@@ -176,7 +188,7 @@ def check(url):
 
 def uninstall():
     if not APP.exists() and not startup.snapshot():
-        print("Already removed.")
+        print(message("removed"))
         return
     if not (APP / ".env.example").is_file() or APP.is_symlink():
         raise ValueError(f"Check installation at {APP}")
@@ -194,20 +206,41 @@ def uninstall():
             cache.rmdir()
     if not any(APP.iterdir()):
         APP.rmdir()
-    print("Removed. Restore the original proxy settings in your apps.")
+    print(message("uninstalled"))
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Wi-Fi Direct Proxy for macOS")
-    actions = parser.add_subparsers(dest="action", required=True)
-    installer = actions.add_parser("install")
-    installer.add_argument("--port", type=int)
-    installer.add_argument("--interface", help="Interface name or Windows ifIndex")
-    actions.add_parser("check").add_argument(
-        "url", nargs="?", default="https://example.com/"
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(errors="backslashreplace")
+    options = argparse.ArgumentParser(add_help=False, allow_abbrev=False)
+    options.add_argument("--lang", choices=messages.MESSAGES, default=messages.current)
+    selected, _ = options.parse_known_args()
+    messages.current = selected.lang
+    parser = argparse.ArgumentParser(
+        description=f"Wi-Fi Direct Proxy · {message('description')}",
+        parents=[options],
     )
-    for action in ("run", "status", "start", "stop", "restart", "uninstall"):
-        actions.add_parser(action)
+    actions = parser.add_subparsers(dest="action", required=True)
+    commands = {
+        name: actions.add_parser(
+            name, help=message(name), description=message(name), parents=[options]
+        )
+        for name in (
+            "install",
+            "run",
+            "status",
+            "start",
+            "stop",
+            "restart",
+            "uninstall",
+            "check",
+        )
+    }
+    installer = commands["install"]
+    installer.add_argument("--port", type=int, help=message("port"))
+    installer.add_argument("--interface", help=message("interface"))
+    commands["check"].add_argument("url", nargs="?", default="https://example.com/")
     args = parser.parse_args()
     if sys.platform not in ("darwin", "linux", "win32") or sys.version_info < (3, 9):
         parser.error("Use Python 3.9+ on macOS, Linux or Windows.")
@@ -228,7 +261,7 @@ def main():
         status()
     elif args.action == "stop":
         stop()
-        print("Stopped. Run start to resume.")
+        print(message("paused"))
     else:
         port = configuration().port
         if args.action == "restart":

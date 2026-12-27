@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPN のアプリ別分割トンネリングと Wi-Fi 直接接続 | Wi-Fi Direct Proxy</title>
+  <meta name="description" content="文字起こしやダウンロードがタイムアウトするときは、そのアプリの HTTP・HTTPS 通信を無線 LAN アダプターに割り当ててみましょう。他のアプリの設定はそのままです。">
+  <link rel="canonical" href="https://nixyme.github.io/wifi-direct-proxy/ja/">
+  <link rel="alternate" hreflang="zh-CN" href="https://nixyme.github.io/wifi-direct-proxy/">
+  <link rel="alternate" hreflang="en" href="https://nixyme.github.io/wifi-direct-proxy/en/">
+  <link rel="alternate" hreflang="zh-TW" href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/">
+  <link rel="alternate" hreflang="ja" href="https://nixyme.github.io/wifi-direct-proxy/ja/">
+  <link rel="alternate" hreflang="fr" href="https://nixyme.github.io/wifi-direct-proxy/fr/">
+  <link rel="alternate" hreflang="es" href="https://nixyme.github.io/wifi-direct-proxy/es/">
+  <link rel="alternate" hreflang="de" href="https://nixyme.github.io/wifi-direct-proxy/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://nixyme.github.io/wifi-direct-proxy/pt-BR/">
+  <link rel="alternate" hreflang="ko" href="https://nixyme.github.io/wifi-direct-proxy/ko/">
+  <link rel="alternate" hreflang="ru" href="https://nixyme.github.io/wifi-direct-proxy/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://nixyme.github.io/wifi-direct-proxy/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wi-Fi Direct Proxy">
+  <meta property="og:title" content="VPN のアプリ別分割トンネリングと Wi-Fi 直接接続">
+  <meta property="og:description" content="文字起こしやダウンロードがタイムアウトするときは、そのアプリの HTTP・HTTPS 通信を無線 LAN アダプターに割り当ててみましょう。他のアプリの設定はそのままです。">
+  <meta property="og:url" content="https://nixyme.github.io/wifi-direct-proxy/ja/">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Wi-Fi Direct Proxy","url":"https://nixyme.github.io/wifi-direct-proxy/ja/","description":"文字起こしやダウンロードがタイムアウトするときは、そのアプリの HTTP・HTTPS 通信を無線 LAN アダプターに割り当ててみましょう。他のアプリの設定はそのままです。","inLanguage":"ja","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10/11, Linux, macOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"downloadUrl":"https://github.com/nixyme/wifi-direct-proxy/releases/latest","license":"https://github.com/nixyme/wifi-direct-proxy/blob/main/LICENSE","softwareVersion":"1.1.0"}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://nixyme.github.io/wifi-direct-proxy/ja/">Wi-Fi Direct Proxy</a>
+  <nav aria-label="言語">
+    <a href="#install">手動でインストール</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy">GitHub</a>
+    <details class="languages">
+      <summary>日本語</summary>
+      <div><a href="https://nixyme.github.io/wifi-direct-proxy/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/en/" lang="en" hreflang="en">English</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/" lang="zh-TW" hreflang="zh-TW">繁體中文</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ja/" lang="ja" hreflang="ja" aria-current="page">日本語</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/fr/" lang="fr" hreflang="fr">Français</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/es/" lang="es" hreflang="es">Español</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/de/" lang="de" hreflang="de">Deutsch</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/pt-BR/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ko/" lang="ko" hreflang="ko">한국어</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ru/" lang="ru" hreflang="ru">Русский</a></div>
+    </details>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <h1>VPN をつないだまま、選んだアプリだけ Wi-Fi で直接接続</h1>
+    <p>文字起こしやダウンロードがタイムアウトするときは、そのアプリの HTTP・HTTPS 通信を無線 LAN アダプターに割り当ててみましょう。他のアプリの設定はそのままです。</p>
+    <div class="buttons"><a class="btn" href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">ダウンロード</a><a class="btn secondary" href="#codex">Codex でインストール</a></div>
+  </div>
+  <section id="codex">
+    <h2>Codex でインストール</h2>
+    <p>プロキシを使うパソコンで Codex を開き、次の文を貼り付けてください。</p>
+    <pre class="prompt"><code>https://github.com/nixyme/wifi-direct-proxy から最新版を取得し、README とインストーラーを確認してください。Wi-Fi、Python 3.9 以上、curl を確認して、現在のユーザー用に Wi-Fi Direct Proxy をインストールし、status と check で動作を検証してください。VPN は接続したまま、システムとアプリの設定は変更しないでください。プロキシの URL、使用するアダプター、停止と再起動の方法を教えてください。失敗した場合は原因を説明してください。</code></pre>
+  </section>
+  <section id="install">
+    <h2>手動でインストール</h2>
+    <p>Wi-Fi に接続し、最新版の ZIP ファイルをダウンロードして展開します。そのフォルダーでターミナルを開き、一般ユーザーとして実行します。Python 3.9 以上と curl が必要です。</p>
+    <h3>Windows 10/11</h3>
+    <pre><code>py -3 wifi.py install
+py -3 wifi.py check --lang ja</code></pre>
+    <p>タスク スケジューラがログイン時に起動します。自動検出できない場合は PowerShell で <code>Get-NetAdapter -Physical</code> を実行します。<code>install</code> の後に <code>--interface 12</code> を追加し、12 を実際の ifIndex に置き換えます。</p>
+    <h3>Linux · macOS</h3>
+    <pre><code>python3 wifi.py install
+python3 wifi.py check --lang ja</code></pre>
+    <p>Linux は systemd のユーザーサービスを使います。systemd がない場合は <code>python3 wifi.py run</code> をフォアグラウンドで実行します。macOS は LaunchAgent を使います。手動で指定する場合は <code>install</code> の後に <code>--interface wlp2s0</code> または <code>--interface en0</code> を追加し、実際のインターフェース名を使います。</p>
+  </section>
+  <section>
+    <h2>アプリのプロキシ設定</h2>
+    <p>HTTPS サイトでも HTTP を選択します。<code>http://127.0.0.1:18763</code> を入力し、ユーザー名とパスワードは空欄にします。ポートが使用中なら <code>install</code> に <code>--port 18764</code> を追加し、アプリでも同じポートを指定します。</p>
+  </section>
+  <section>
+    <h2>接続を確認</h2>
+    <p>アプリで通信した後、同じ Python コマンドで <code>status</code> を実行し、ログで使用したインターフェースを確認します。次のコマンドで成功率と所要時間の中央値を比較できます。URL とポートは必要に応じて変更してください。</p>
+    <h3>Linux · macOS</h3>
+    <pre><code>python3 wifi.py status --lang ja
+python3 benchmark.py https://example.com/ --rounds 10 --port 18763</code></pre>
+    <h3>Windows</h3>
+    <pre><code>py -3 wifi.py status --lang ja
+py -3 benchmark.py https://example.com/ --rounds 10 --port 18763</code></pre>
+  </section>
+  <section>
+    <h2>サービスの管理</h2>
+    <p><code>status</code> の代わりに <code>stop</code>、<code>start</code>、<code>restart</code> を指定できます。再インストールすると設定を引き継いで更新できます。<code>uninstall</code> の前にアプリのプロキシ設定を元に戻してください。</p>
+    <p>プロキシはループバックでのみ待ち受け、HTTP と HTTPS CONNECT で TCP 通信を転送します。既定の DNS over HTTPS は AliDNS です。UDP と SOCKS は対象外です。VPN のキルスイッチや強制トンネルにより直接接続できない場合があります。</p>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/blob/main/README.ja.md">日本語ガイド</a>
+  </section>
+</main>
+<footer>
+  <span>Wi-Fi Direct Proxy · MIT</span>
+  <nav aria-label="プロジェクトリンク">
+    <a href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">ダウンロード</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/issues">問題を報告</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/actions">テスト</a>
+  </nav>
+</footer>
+</body>
+</html>

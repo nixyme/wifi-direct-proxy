@@ -4,64 +4,96 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Per-app VPN split tunneling over Wi-Fi | Wi-Fi Direct Proxy</title>
-  <meta name="description" content="Keep your VPN on while selected apps use Wi-Fi. A free, open-source local HTTP proxy with network interface binding for Windows, Linux and macOS.">
+  <meta name="description" content="If transcription or downloads keep timing out, route that app’s HTTP and HTTPS traffic through your wireless adapter. Other apps keep their network settings.">
   <link rel="canonical" href="https://nixyme.github.io/wifi-direct-proxy/en/">
   <link rel="alternate" hreflang="zh-CN" href="https://nixyme.github.io/wifi-direct-proxy/">
   <link rel="alternate" hreflang="en" href="https://nixyme.github.io/wifi-direct-proxy/en/">
-  <link rel="alternate" hreflang="x-default" href="https://nixyme.github.io/wifi-direct-proxy/">
+  <link rel="alternate" hreflang="zh-TW" href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/">
+  <link rel="alternate" hreflang="ja" href="https://nixyme.github.io/wifi-direct-proxy/ja/">
+  <link rel="alternate" hreflang="fr" href="https://nixyme.github.io/wifi-direct-proxy/fr/">
+  <link rel="alternate" hreflang="es" href="https://nixyme.github.io/wifi-direct-proxy/es/">
+  <link rel="alternate" hreflang="de" href="https://nixyme.github.io/wifi-direct-proxy/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://nixyme.github.io/wifi-direct-proxy/pt-BR/">
+  <link rel="alternate" hreflang="ko" href="https://nixyme.github.io/wifi-direct-proxy/ko/">
+  <link rel="alternate" hreflang="ru" href="https://nixyme.github.io/wifi-direct-proxy/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://nixyme.github.io/wifi-direct-proxy/en/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Wi-Fi Direct Proxy">
   <meta property="og:title" content="Per-app VPN split tunneling over Wi-Fi">
-  <meta property="og:description" content="Keep your VPN on while selected apps use Wi-Fi. A free, open-source local HTTP proxy with network interface binding for Windows, Linux and macOS.">
+  <meta property="og:description" content="If transcription or downloads keep timing out, route that app’s HTTP and HTTPS traffic through your wireless adapter. Other apps keep their network settings.">
   <meta property="og:url" content="https://nixyme.github.io/wifi-direct-proxy/en/">
-  <meta property="og:image" content="https://nixyme.github.io/wifi-direct-proxy/routes.png">
-  <meta property="og:image:alt" content="VPN 常开，指定应用走 Wi-Fi">
-  <meta name="twitter:card" content="summary_large_image">
   <link rel="stylesheet" href="../style.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Wi-Fi Direct Proxy","url":"https://nixyme.github.io/wifi-direct-proxy/en/","description":"Keep your VPN on while selected apps use Wi-Fi. A free, open-source local HTTP proxy with network interface binding for Windows, Linux and macOS.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10/11, Linux, macOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"downloadUrl":"https://github.com/nixyme/wifi-direct-proxy/releases/latest","license":"https://github.com/nixyme/wifi-direct-proxy/blob/main/LICENSE","softwareVersion":"1.1.0","image":"https://nixyme.github.io/wifi-direct-proxy/routes.png"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Wi-Fi Direct Proxy","url":"https://nixyme.github.io/wifi-direct-proxy/en/","description":"If transcription or downloads keep timing out, route that app’s HTTP and HTTPS traffic through your wireless adapter. Other apps keep their network settings.","inLanguage":"en","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10/11, Linux, macOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"downloadUrl":"https://github.com/nixyme/wifi-direct-proxy/releases/latest","license":"https://github.com/nixyme/wifi-direct-proxy/blob/main/LICENSE","softwareVersion":"1.1.0"}</script>
 </head>
 <body>
 <header>
   <a class="brand" href="https://nixyme.github.io/wifi-direct-proxy/en/">Wi-Fi Direct Proxy</a>
-  <nav aria-label="Main">
-    <a href="https://nixyme.github.io/wifi-direct-proxy/en/#install">Install</a>
+  <nav aria-label="Language">
+    <a href="#install">Manual installation</a>
     <a href="https://github.com/nixyme/wifi-direct-proxy">GitHub</a>
-    <a href="https://nixyme.github.io/wifi-direct-proxy/" lang="zh-CN">中文</a>
+    <details class="languages">
+      <summary>English</summary>
+      <div><a href="https://nixyme.github.io/wifi-direct-proxy/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/en/" lang="en" hreflang="en" aria-current="page">English</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/" lang="zh-TW" hreflang="zh-TW">繁體中文</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ja/" lang="ja" hreflang="ja">日本語</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/fr/" lang="fr" hreflang="fr">Français</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/es/" lang="es" hreflang="es">Español</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/de/" lang="de" hreflang="de">Deutsch</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/pt-BR/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ko/" lang="ko" hreflang="ko">한국어</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ru/" lang="ru" hreflang="ru">Русский</a></div>
+    </details>
   </nav>
 </header>
 <main>
   <div class="hero">
     <h1>Keep your VPN on. Give one app a Wi-Fi route.</h1>
-    <p>When a transcription app or download manager keeps timing out, try a different route. Wi-Fi Direct Proxy binds that app’s HTTP and HTTPS connections to your wireless adapter. Other apps keep their existing settings.</p>
-    <div class="buttons"><a class="btn" href="#install">Installation guide</a><a class="btn secondary" href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">Download</a></div>
+    <p>If transcription or downloads keep timing out, route that app’s HTTP and HTTPS traffic through your wireless adapter. Other apps keep their network settings.</p>
+    <div class="buttons"><a class="btn" href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">Download</a><a class="btn secondary" href="#codex">Install with Codex</a></div>
   </div>
+  <section id="codex">
+    <h2>Install with Codex</h2>
+    <p>Paste this prompt into Codex on the computer that will run the proxy.</p>
+    <pre class="prompt"><code>Install Wi-Fi Direct Proxy from the latest release at https://github.com/nixyme/wifi-direct-proxy. Read the README and installer, check Wi-Fi, Python 3.9+ and curl, then install for my user and verify with status and check. Keep my VPN connected and leave system and app settings alone. Report the proxy URL, selected adapter and how to stop and restart it. Explain any failure.</code></pre>
+  </section>
   <section id="install">
-    <h2>Install on Windows, Linux or macOS</h2>
-    <p>Connect to Wi-Fi, install Python 3.9+ and curl, then extract the latest ZIP. Open a terminal in the extracted folder and run the commands for your platform as a regular user.</p>
-    <h3>Windows 10 or 11</h3>
+    <h2>Manual installation</h2>
+    <p>Connect to Wi-Fi, download and extract the latest ZIP, and open a terminal in that directory. Use Python 3.9+ and curl as a regular user.</p>
+    <h3>Windows 10/11</h3>
     <pre><code>py -3 wifi.py install
-py -3 wifi.py check</code></pre>
-    <p>Task Scheduler starts the proxy at login. If automatic detection fails, run <code>Get-NetAdapter -Physical</code> in PowerShell and add <code>--interface</code> with your Wi-Fi adapter’s numeric ifIndex to the install command.</p>
-    <h3>Linux and macOS</h3>
+py -3 wifi.py check --lang en</code></pre>
+    <p>Task Scheduler starts the proxy at login. If detection fails, run <code>Get-NetAdapter -Physical</code> in PowerShell and append <code>--interface 12</code> to <code>install</code>, replacing 12 with your adapter’s ifIndex.</p>
+    <h3>Linux · macOS</h3>
     <pre><code>python3 wifi.py install
-python3 wifi.py check</code></pre>
-    <p>Linux uses a systemd user service. Without systemd, run <code>python3 wifi.py run</code> in the foreground. macOS uses a LaunchAgent. To choose the network interface manually, pass its name, such as <code>--interface wlp2s0</code> or <code>--interface en0</code>.</p>
+python3 wifi.py check --lang en</code></pre>
+    <p>Linux uses a systemd user service. Without systemd, run <code>python3 wifi.py run</code> in the foreground. macOS uses a LaunchAgent. To choose an interface, append <code>--interface wlp2s0</code> or <code>--interface en0</code> to <code>install</code>, using your adapter’s name.</p>
   </section>
   <section>
-    <h2>Set the HTTP proxy for one app</h2>
-    <p>Choose HTTP even for HTTPS websites. Enter <code>http://127.0.0.1:18763</code> and leave credentials blank. If the port is in use, install with <code>--port 18764</code> and use that port instead.</p>
-    <p>Make a request and run <code>wifi.py status</code> with your Python command. The log shows the selected interface. Use <code>benchmark.py</code> to compare connection times and success rates. A direct route can be faster for one site and slower for another.</p>
+    <h2>Configure one app</h2>
+    <p>Select HTTP even for HTTPS sites. Enter <code>http://127.0.0.1:18763</code> and leave credentials blank. If the port is busy, add <code>--port 18764</code> to <code>install</code> and use that port in the app.</p>
   </section>
   <section>
-    <h2>How does it work?</h2>
-    <p>The proxy listens on loopback only. It forwards TCP connections using HTTP or HTTPS CONNECT, with DNS over HTTPS through AliDNS by default. It does not handle UDP or SOCKS. VPN kill switches and mandatory tunnels may prevent direct access.</p>
-    <p>To remove the service, restore the app’s original network settings, then run <code>wifi.py uninstall</code>. See the <a href="https://github.com/nixyme/wifi-direct-proxy/blob/main/README.en.md">English README</a> for management and troubleshooting.</p>
+    <h2>Check the connection</h2>
+    <p>Make a request in the app, then run <code>status</code> with the same Python command. Check the log for the interface used. Compare success rates and median times with the command below, replacing the URL and port as needed.</p>
+    <h3>Linux · macOS</h3>
+    <pre><code>python3 wifi.py status --lang en
+python3 benchmark.py https://example.com/ --rounds 10 --port 18763</code></pre>
+    <h3>Windows</h3>
+    <pre><code>py -3 wifi.py status --lang en
+py -3 benchmark.py https://example.com/ --rounds 10 --port 18763</code></pre>
+  </section>
+  <section>
+    <h2>Manage the service</h2>
+    <p>Use <code>stop</code>, <code>start</code> or <code>restart</code> in place of <code>status</code>. Reinstall to update and keep the configuration. Restore the app’s original proxy settings before running <code>uninstall</code>.</p>
+    <p>The proxy listens only on loopback and forwards TCP via HTTP and HTTPS CONNECT. It uses AliDNS for DNS over HTTPS by default. UDP and SOCKS are unsupported. VPN kill switches or mandatory tunnels can block direct connections.</p>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/blob/main/README.en.md">English guide</a>
   </section>
 </main>
 <footer>
   <span>Wi-Fi Direct Proxy · MIT</span>
   <nav aria-label="Project links">
-    <a href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">Latest release</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">Download</a>
     <a href="https://github.com/nixyme/wifi-direct-proxy/issues">Report an issue</a>
     <a href="https://github.com/nixyme/wifi-direct-proxy/actions">Tests</a>
   </nav>

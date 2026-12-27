@@ -9,6 +9,8 @@ import struct
 import subprocess
 import sys
 
+from messages import message
+
 
 def powershell(script, **values):
     executable = (
@@ -62,9 +64,7 @@ def wifi_interface():
         if len(indexes) == 1:
             return indexes[0]
         if indexes:
-            raise ValueError(
-                "Multiple Wi-Fi adapters. Specify --interface with an ifIndex."
-            )
+            raise ValueError(message("multiple"))
     elif sys.platform == "linux":
         devices = [
             device
@@ -80,9 +80,7 @@ def wifi_interface():
         ]
         if len(active) == 1:
             return active[0]
-    raise ValueError(
-        "Cannot select Wi-Fi automatically. Specify --interface or WIFI_INTERFACE."
-    )
+    raise ValueError(message("detect"))
 
 
 def interface_index(interface):
@@ -92,7 +90,7 @@ def interface_index(interface):
             or not interface.isdigit()
             or not 0 < int(interface) < 2**32
         ):
-            raise ValueError("Windows requires the numeric adapter ifIndex.")
+            raise ValueError(message("index"))
         index = int(interface)
         socket.if_indextoname(index)
         return index

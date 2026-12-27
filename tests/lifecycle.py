@@ -27,7 +27,7 @@ def main():
         port = listener.getsockname()[1]
     command("install", "--interface", interface, "--port", str(port))
     try:
-        command("status")
+        command("status", "--lang", "ja")
         with http.server.ThreadingHTTPServer(
             ("127.0.0.1", 0), http.server.SimpleHTTPRequestHandler
         ) as origin:
@@ -42,7 +42,9 @@ def main():
             raise RuntimeError("Service did not stop")
         command("start")
         command("restart")
-        command("install")
+        command("--lang", "fr", "install")
+        if not (startup.APP / "messages.py").is_file():
+            raise RuntimeError("Installed translations are missing")
         if f"PORT={port}" not in (startup.APP / ".env").read_text():
             raise RuntimeError("Update did not preserve the port")
     finally:

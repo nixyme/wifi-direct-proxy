@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPN 分流，讓指定應用程式透過 Wi-Fi 直連 | Wi-Fi Direct Proxy</title>
+  <meta name="description" content="語音轉文字或下載經常逾時？讓該應用程式的 HTTP 和 HTTPS 連線透過無線網路介面傳送，其他應用程式沿用原本的網路設定。">
+  <link rel="canonical" href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/">
+  <link rel="alternate" hreflang="zh-CN" href="https://nixyme.github.io/wifi-direct-proxy/">
+  <link rel="alternate" hreflang="en" href="https://nixyme.github.io/wifi-direct-proxy/en/">
+  <link rel="alternate" hreflang="zh-TW" href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/">
+  <link rel="alternate" hreflang="ja" href="https://nixyme.github.io/wifi-direct-proxy/ja/">
+  <link rel="alternate" hreflang="fr" href="https://nixyme.github.io/wifi-direct-proxy/fr/">
+  <link rel="alternate" hreflang="es" href="https://nixyme.github.io/wifi-direct-proxy/es/">
+  <link rel="alternate" hreflang="de" href="https://nixyme.github.io/wifi-direct-proxy/de/">
+  <link rel="alternate" hreflang="pt-BR" href="https://nixyme.github.io/wifi-direct-proxy/pt-BR/">
+  <link rel="alternate" hreflang="ko" href="https://nixyme.github.io/wifi-direct-proxy/ko/">
+  <link rel="alternate" hreflang="ru" href="https://nixyme.github.io/wifi-direct-proxy/ru/">
+  <link rel="alternate" hreflang="x-default" href="https://nixyme.github.io/wifi-direct-proxy/en/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wi-Fi Direct Proxy">
+  <meta property="og:title" content="VPN 分流，讓指定應用程式透過 Wi-Fi 直連">
+  <meta property="og:description" content="語音轉文字或下載經常逾時？讓該應用程式的 HTTP 和 HTTPS 連線透過無線網路介面傳送，其他應用程式沿用原本的網路設定。">
+  <meta property="og:url" content="https://nixyme.github.io/wifi-direct-proxy/zh-TW/">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Wi-Fi Direct Proxy","url":"https://nixyme.github.io/wifi-direct-proxy/zh-TW/","description":"語音轉文字或下載經常逾時？讓該應用程式的 HTTP 和 HTTPS 連線透過無線網路介面傳送，其他應用程式沿用原本的網路設定。","inLanguage":"zh-TW","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10/11, Linux, macOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"downloadUrl":"https://github.com/nixyme/wifi-direct-proxy/releases/latest","license":"https://github.com/nixyme/wifi-direct-proxy/blob/main/LICENSE","softwareVersion":"1.1.0"}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/">Wi-Fi Direct Proxy</a>
+  <nav aria-label="語言">
+    <a href="#install">手動安裝</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy">GitHub</a>
+    <details class="languages">
+      <summary>繁體中文</summary>
+      <div><a href="https://nixyme.github.io/wifi-direct-proxy/" lang="zh-CN" hreflang="zh-CN">简体中文</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/en/" lang="en" hreflang="en">English</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/zh-TW/" lang="zh-TW" hreflang="zh-TW" aria-current="page">繁體中文</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ja/" lang="ja" hreflang="ja">日本語</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/fr/" lang="fr" hreflang="fr">Français</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/es/" lang="es" hreflang="es">Español</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/de/" lang="de" hreflang="de">Deutsch</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/pt-BR/" lang="pt-BR" hreflang="pt-BR">Português (Brasil)</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ko/" lang="ko" hreflang="ko">한국어</a>
+        <a href="https://nixyme.github.io/wifi-direct-proxy/ru/" lang="ru" hreflang="ru">Русский</a></div>
+    </details>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <h1>VPN 保持連線，讓指定應用程式走 Wi-Fi</h1>
+    <p>語音轉文字或下載經常逾時？讓該應用程式的 HTTP 和 HTTPS 連線透過無線網路介面傳送，其他應用程式沿用原本的網路設定。</p>
+    <div class="buttons"><a class="btn" href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">下載</a><a class="btn secondary" href="#codex">使用 Codex 安裝</a></div>
+  </div>
+  <section id="codex">
+    <h2>使用 Codex 安裝</h2>
+    <p>在要執行代理伺服器的電腦上開啟 Codex，貼上以下提示詞。</p>
+    <pre class="prompt"><code>請從 https://github.com/nixyme/wifi-direct-proxy 取得最新正式版。先閱讀說明和安裝程式，檢查 Wi-Fi、Python 3.9+ 和 curl，再為目前使用者安裝 Wi-Fi Direct Proxy，使用 status 和 check 驗證。保持 VPN 連線，保留系統和其他應用程式的設定。告訴我代理網址、網路介面以及停止和重新啟動的方法。若失敗請說明原因。</code></pre>
+  </section>
+  <section id="install">
+    <h2>手動安裝</h2>
+    <p>連上 Wi-Fi，下載並解壓縮最新的 ZIP 檔，在該資料夾開啟終端機。請以一般使用者身分執行，需有 Python 3.9+ 和 curl。</p>
+    <h3>Windows 10/11</h3>
+    <pre><code>py -3 wifi.py install
+py -3 wifi.py check --lang zh-TW</code></pre>
+    <p>工作排程器會在登入時啟動代理伺服器。若無法自動偵測，請在 PowerShell 執行 <code>Get-NetAdapter -Physical</code>，在 <code>install</code> 後加上 <code>--interface 12</code>，將 12 換成無線網卡的 ifIndex。</p>
+    <h3>Linux · macOS</h3>
+    <pre><code>python3 wifi.py install
+python3 wifi.py check --lang zh-TW</code></pre>
+    <p>Linux 使用 systemd 使用者服務。若沒有 systemd，請在前景執行 <code>python3 wifi.py run</code>。macOS 使用 LaunchAgent。若要指定網路介面，在 <code>install</code> 後加上 <code>--interface wlp2s0</code> 或 <code>--interface en0</code>，並換成實際介面名稱。</p>
+  </section>
+  <section>
+    <h2>設定單一應用程式</h2>
+    <p>即使瀏覽 HTTPS 網站也請選擇 HTTP。輸入 <code>http://127.0.0.1:18763</code>，帳號和密碼留空。若連接埠已被佔用，在 <code>install</code> 後加上 <code>--port 18764</code>，並在應用程式填入新連接埠。</p>
+  </section>
+  <section>
+    <h2>驗證連線</h2>
+    <p>在應用程式發出請求，再用相同的 Python 指令執行 <code>status</code>。查看記錄檔中的網路介面。使用下方指令比較成功率和耗時中位數，依需求替換網址和連接埠。</p>
+    <h3>Linux · macOS</h3>
+    <pre><code>python3 wifi.py status --lang zh-TW
+python3 benchmark.py https://example.com/ --rounds 10 --port 18763</code></pre>
+    <h3>Windows</h3>
+    <pre><code>py -3 wifi.py status --lang zh-TW
+py -3 benchmark.py https://example.com/ --rounds 10 --port 18763</code></pre>
+  </section>
+  <section>
+    <h2>管理服務</h2>
+    <p>將 <code>status</code> 換成 <code>stop</code>、<code>start</code> 或 <code>restart</code>。重新安裝即可更新並保留設定。執行 <code>uninstall</code> 前，請先還原應用程式的代理設定。</p>
+    <p>代理伺服器僅監聽本機回送位址，透過 HTTP 和 HTTPS CONNECT 轉送 TCP 連線。預設使用 AliDNS 的 DNS over HTTPS。功能範圍限於 TCP，UDP 和 SOCKS 無法使用。VPN 的斷線保護或強制通道可能阻擋直連。</p>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/blob/main/README.zh-TW.md">繁體中文說明</a>
+  </section>
+</main>
+<footer>
+  <span>Wi-Fi Direct Proxy · MIT</span>
+  <nav aria-label="專案連結">
+    <a href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">下載</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/issues">回報問題</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/actions">測試</a>
+  </nav>
+</footer>
+</body>
+</html>

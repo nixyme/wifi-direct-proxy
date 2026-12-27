@@ -2,7 +2,9 @@
 
 **语音转写卡在连接中，网盘下载反复超时？** 给出问题的应用填一个本机 HTTP 代理地址，让它的请求走 Wi-Fi。VPN 保持连接，其他应用沿用原有网络规则。
 
-**Windows 10/11 · Linux · macOS** ｜ [项目官网](https://nixyme.github.io/wifi-direct-proxy/) · [English](README.en.md) · [下载最新版](https://github.com/nixyme/wifi-direct-proxy/releases/latest) · [手动安装](#1-安装) · [代理设置](#2-只改需要直连的应用)
+**Windows 10/11 · Linux · macOS** ｜ [项目官网](https://nixyme.github.io/wifi-direct-proxy/) · [下载最新版](https://github.com/nixyme/wifi-direct-proxy/releases/latest) · [手动安装](#1-安装) · [代理设置](#2-只改需要直连的应用)
+
+**简体中文** · [English](README.en.md) · [繁體中文](README.zh-TW.md) · [日本語](README.ja.md) · [Français](README.fr.md) · [Español](README.es.md) · [Deutsch](README.de.md) · [Português (Brasil)](README.pt-BR.md) · [한국어](README.ko.md) · [Русский](README.ru.md)
 
 ## 用 Codex 自动安装并启动
 
@@ -16,6 +18,8 @@
 3. 运行 wifi.py status 和 wifi.py check，核对服务状态、实际端口、Wi-Fi 网卡和网站响应。若失败，检查日志并尝试修复。仍无法启动时，告诉我具体原因和需要我做的操作。
 4. 验证成功后，给我一个可以直接复制到应用里的完整 HTTP 代理地址，注明账号和密码留空，并告诉我如何暂停和恢复服务。
 ```
+
+命令行会根据系统语言显示帮助和状态。也可手动指定，例如 `python3 wifi.py status --lang ja`。Windows 使用 `py -3` 替代 `python3`。可选语言代码为 `zh-CN`、`en`、`zh-TW`、`ja`、`fr`、`es`、`de`、`pt-BR`、`ko`、`ru`。
 
 ## VPN 分流怎么用？以闪电说为例
 
@@ -33,10 +37,10 @@
 
 连接 Wi-Fi，准备 [Python 3.9+](https://www.python.org/downloads/) 和 curl。用普通用户运行，无需安装 Python 第三方包。
 
-[下载 v1.1.0 ZIP](https://github.com/nixyme/wifi-direct-proxy/archive/refs/tags/v1.1.0.zip) 并解压。在解压后的项目目录打开终端。也可以用 Git 获取同一版本。
+[下载 v1.2.0 ZIP](https://github.com/nixyme/wifi-direct-proxy/archive/refs/tags/v1.2.0.zip) 并解压。在解压后的项目目录打开终端。也可以用 Git 获取同一版本。
 
 ```sh
-git clone --branch v1.1.0 https://github.com/nixyme/wifi-direct-proxy.git
+git clone --branch v1.2.0 https://github.com/nixyme/wifi-direct-proxy.git
 cd wifi-direct-proxy
 ```
 
