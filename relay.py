@@ -1,5 +1,6 @@
-"""Local HTTP and CONNECT proxy with macOS interface binding."""
+"""Local HTTP and CONNECT proxy with per-interface TCP and DNS."""
 
+import http.client
 import http.server
 import ipaddress
 import json
@@ -8,32 +9,24 @@ from logging.handlers import RotatingFileHandler
 import re
 import select
 import socket
+import ssl
 import subprocess
+import sys
 import threading
 import time
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
-from urllib.parse import urlsplit
+from urllib.parse import urlencode, urlsplit
+
+from network import bind_interface, interface_index, wifi_interface
 
 LOOPBACK = "127.0.0.1"
-IP_BOUND_IF = 25
-IPV6_BOUND_IF = 125
 MAX_CONNECTIONS = 64
 HOSTNAME = re.compile(
     r"(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)*[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?",
     re.I | re.ASCII,
 )
-
-
-def wifi_interface():
-    output = subprocess.check_output(
-        ["/usr/sbin/networksetup", "-listallhardwareports"], text=True, timeout=5
-    )
-    match = re.search(r"^Hardware Port: (?:Wi-Fi|AirPort)\nDevice: (\w+)", output, re.M)
-    if not match:
-        raise ValueError("Wi-Fi not detected. Set WIFI_INTERFACE in .env.")
-    return match.group(1)
 
 
 @dataclass(frozen=True)
@@ -52,7 +45,7 @@ class Config:
                 key, value = line.split("=", 1)
                 values[key.strip()] = value.strip()
         interface = values["WIFI_INTERFACE"] or wifi_interface()
-        socket.if_nametoindex(interface)
+        interface_index(interface)
         port = int(values["PORT"])
         if not 1024 <= port <= 65535:
             raise ValueError("PORT must be between 1024 and 65535")
@@ -69,10 +62,26 @@ class Config:
         )
 
 
-@lru_cache(maxsize=256)
-def lookup(config, host, record_type, time_window):
-    # The time window limits cache age even for long-running clients.
-    answer = subprocess.check_output(
+def dns_request(config, host, record_type):
+    if sys.platform != "darwin":
+        # Connect to the bootstrap IP directly, but verify the DNS provider's TLS name.
+        query = urlencode({"name": host, "type": record_type})
+        context = ssl.create_default_context()
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as raw:
+            raw.settimeout(4)
+            bind_interface(raw, config.interface)
+            raw.connect((config.doh_ip, 443))
+            with context.wrap_socket(
+                raw, server_hostname=config.doh_host
+            ) as connection:
+                request = f"GET /resolve?{query} HTTP/1.1\r\nHost: {config.doh_host}\r\nConnection: close\r\n\r\n"
+                connection.sendall(request.encode("ascii"))
+                with http.client.HTTPResponse(connection) as response:
+                    response.begin()
+                    if response.status != 200:
+                        raise LookupError(f"DNS HTTP {response.status}")
+                    return response.read(65536)
+    return subprocess.check_output(
         [
             "/usr/bin/curl",
             "-q",
@@ -95,7 +104,12 @@ def lookup(config, host, record_type, time_window):
         timeout=5,
         stderr=subprocess.DEVNULL,
     )
-    result = json.loads(answer)
+
+
+@lru_cache(maxsize=256)
+def lookup(config, host, record_type, time_window):
+    # The time window limits cache age even for long-running clients.
+    result = json.loads(dns_request(config, host, record_type))
     if not isinstance(result, dict) or not isinstance(result.get("Answer"), list):
         raise LookupError("Missing DNS answer")
     records = result["Answer"]
@@ -119,25 +133,28 @@ def addresses_for(config, host):
                 yield from lookup(
                     config, host, record_type, int(time.monotonic() // 20)
                 )
-            except (LookupError, ValueError, OSError, subprocess.SubprocessError):
+            except (
+                LookupError,
+                ValueError,
+                OSError,
+                subprocess.SubprocessError,
+                http.client.HTTPException,
+            ):
                 continue
     else:
         yield literal
 
 
 def connect_direct(config, host, port):
-    index = socket.if_nametoindex(config.interface)
     last_error = None
     for address in addresses_for(config, host):
         address = getattr(address, "ipv4_mapped", None) or address
         if address.is_loopback and port == config.port:
             raise OSError("Proxy loop")
-        family, level, option = socket.AF_INET, socket.IPPROTO_IP, IP_BOUND_IF
-        if address.version == 6:
-            family, level, option = socket.AF_INET6, socket.IPPROTO_IPV6, IPV6_BOUND_IF
+        family = socket.AF_INET6 if address.version == 6 else socket.AF_INET
         with socket.socket(family, socket.SOCK_STREAM) as upstream:
             upstream.settimeout(3)
-            upstream.setsockopt(level, option, index)
+            bind_interface(upstream, config.interface)
             try:
                 upstream.connect((str(address), port))
             except OSError as error:
@@ -281,6 +298,13 @@ class Proxy(http.server.BaseHTTPRequestHandler):
 
 
 class Server(http.server.ThreadingHTTPServer):
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self):
+        if sys.platform == "win32":
+            self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+        super().server_bind()
+
     def __init__(self, config):
         self.config = config
         self.slots = threading.BoundedSemaphore(MAX_CONNECTIONS)

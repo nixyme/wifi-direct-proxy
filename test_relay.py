@@ -1,6 +1,7 @@
 """Regression tests for local proxy behavior. No internet access required."""
 
 import socket
+import sys
 import threading
 import unittest
 from dataclasses import replace
@@ -11,7 +12,8 @@ import relay
 
 class ProxyTests(unittest.TestCase):
     def setUp(self):
-        config = relay.Config("lo0", 0, "dns.alidns.com", "223.5.5.5", False)
+        interface = {"darwin": "lo0", "win32": "1", "linux": "lo"}[sys.platform]
+        config = relay.Config(interface, 0, "dns.alidns.com", "223.5.5.5", False)
         self.server = relay.Server(config)
         self.port = self.server.server_port
         self.server.config = replace(config, port=self.port)
@@ -81,7 +83,7 @@ class ProxyTests(unittest.TestCase):
     def test_timeout_falls_back_to_ipv6(self):
         relay.lookup.cache_clear()
         with patch(
-            "relay.subprocess.check_output",
+            "relay.dns_request",
             side_effect=[
                 TimeoutError(),
                 b'{"Answer":[{"type":28,"data":"2001:db8::1"}]}',

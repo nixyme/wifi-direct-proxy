@@ -1,13 +1,15 @@
 """Compare the existing route with the local proxy using alternating requests."""
 
 import argparse
+import os
 import statistics
 import subprocess
+import sys
 
 
 def measure(url, proxy):
     command = [
-        "/usr/bin/curl",
+        "curl.exe" if sys.platform == "win32" else "curl",
         "-q",
         "--http1.1",
         "--max-time",
@@ -15,7 +17,7 @@ def measure(url, proxy):
         "--silent",
         "--show-error",
         "--output",
-        "/dev/null",
+        os.devnull,
         "--write-out",
         "%{http_code} %{time_total}",
     ]

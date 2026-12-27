@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Manage the per-user macOS Wi-Fi proxy."""
+"""Manage the per-user Wi-Fi proxy."""
 
 import argparse
 import os
-import plistlib
 import shutil
 import socket
 import subprocess
@@ -12,42 +11,17 @@ import tempfile
 import time
 from pathlib import Path
 
+import startup
+from startup import APP, LOG, running, stop
 from relay import Config, LOOPBACK, serve
 
 ROOT = Path(__file__).resolve().parent
-LIBRARY = Path.home() / "Library"
-APP = LIBRARY / "Application Support" / "WiFiDirectProxy"
-LABEL = "io.github.wifidirect.proxy"
-PLIST = LIBRARY / "LaunchAgents" / (LABEL + ".plist")
-DOMAIN = f"gui/{os.getuid()}"
-SERVICE = f"{DOMAIN}/{LABEL}"
-LOG = APP / "proxy.log"
-
-
-def launch(*args, check=True):
-    return subprocess.run(
-        ["/bin/launchctl", *args],
-        check=check,
-        timeout=15,
-        capture_output=True,
-        text=True,
-    )
-
-
-def running():
-    return launch("print", SERVICE, check=False).returncode == 0
-
-
-def stop():
-    if running():
-        launch("bootout", SERVICE)
 
 
 def start(port):
-    launch("enable", SERVICE)
-    launch("bootstrap", DOMAIN, str(PLIST))
-    for _ in range(40):
-        if running() and listening(port):
+    startup.start()
+    for _ in range(100):
+        if listening(port) and running():
             return
         time.sleep(0.1)
     raise RuntimeError(f"Proxy failed to start. Check {LOG}")
@@ -65,65 +39,46 @@ def configuration():
     return Config.read(APP / ".env")
 
 
-def agent():
-    return plistlib.dumps(
-        {
-            "Label": LABEL,
-            "ProgramArguments": [
-                sys.executable,
-                "-E",
-                "-s",
-                "-B",
-                str(APP / "wifi.py"),
-                "run",
-            ],
-            "WorkingDirectory": str(APP),
-            "RunAtLoad": True,
-            "KeepAlive": True,
-            "ThrottleInterval": 10,
-            "StandardErrorPath": str(APP / "startup.log"),
-            "Umask": 0o077,
-        }
-    )
+FILES = ("wifi.py", "relay.py", "network.py", "startup.py", ".env.example")
+LOGS = ("proxy.log", "proxy.log.1", "proxy.log.2", "startup.log")
 
 
-def install(port):
-    if APP.is_symlink() or PLIST.is_symlink():
+def install(port, interface):
+    if APP.is_symlink():
         raise ValueError("Refusing to overwrite a symlink")
+    old_definition = startup.snapshot()
     previous = APP.exists()
-    if previous != PLIST.exists() or (
+    if previous != bool(old_definition) or (
         previous and not (APP / ".env.example").is_file()
     ):
-        raise ValueError(f"Unexpected installation state. Check {APP} and {PLIST}")
+        raise ValueError(
+            f"Unexpected installation state. Check {APP} and login service."
+        )
     if previous:
-        known = {
-            "wifi.py",
-            "relay.py",
-            ".env",
-            ".env.example",
-            "proxy.log",
-            "proxy.log.1",
-            "proxy.log.2",
-            "startup.log",
-            "__pycache__",
-        }
+        known = {*FILES, *LOGS, ".env", "__pycache__"}
         if any(item.name not in known for item in APP.iterdir()):
             raise ValueError(f"Move additional files out of {APP} before updating.")
     active = running()
     if active and not previous:
-        raise ValueError("LaunchAgent already exists")
+        raise ValueError("Login service already exists")
     old_port = configuration().port if active else None
     APP.parent.mkdir(parents=True, exist_ok=True)
-    PLIST.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=APP.parent) as temp:
         stage = Path(temp) / "new"
         stage.mkdir(mode=0o700)
-        for name in ("wifi.py", "relay.py", ".env.example"):
+        for name in FILES:
             shutil.copyfile(ROOT / name, stage / name)
         source = APP / ".env" if previous else ROOT / ".env"
         if not source.exists():
             source = ROOT / ".env.example"
         settings = source.read_text().splitlines()
+        if interface is not None:
+            settings = [
+                line
+                for line in settings
+                if line.split("=")[0].strip() != "WIFI_INTERFACE"
+            ]
+            settings.append(f"WIFI_INTERFACE={interface}")
         if port is not None:
             settings = [
                 line for line in settings if line.split("=")[0].strip() != "PORT"
@@ -136,16 +91,15 @@ def install(port):
                 f"Port {config.port} is occupied. Choose --port 18764 or another free port."
             )
         backup = Path(temp) / "old"
-        old_plist = PLIST.read_bytes() if previous else None
         stop()
         try:
             if previous:
                 APP.rename(backup)
-                for name in ("proxy.log", "proxy.log.1", "proxy.log.2", "startup.log"):
+                for name in LOGS:
                     if (backup / name).is_file():
                         shutil.copyfile(backup / name, stage / name)
             stage.rename(APP)
-            PLIST.write_bytes(agent())
+            startup.register()
             start(config.port)
         except Exception:
             stop()
@@ -154,11 +108,11 @@ def install(port):
             if previous:
                 if backup.exists():
                     backup.rename(APP)
-                PLIST.write_bytes(old_plist)
+                startup.register(old_definition)
                 if active:
                     start(old_port)
             else:
-                PLIST.unlink(missing_ok=True)
+                startup.unregister()
             raise
     status()
 
@@ -167,7 +121,7 @@ def status():
     config = configuration()
     print(f"Proxy: http://{LOOPBACK}:{config.port}")
     print(f"Interface: {config.interface} | DNS: {config.doh_host}")
-    print(f"LaunchAgent: {'loaded' if running() else 'stopped'}")
+    print(f"Service: {'loaded' if running() else 'stopped'}")
     print(f"Listener: {'reachable' if listening(config.port) else 'unavailable'}")
     print(f"Log: {LOG}")
 
@@ -176,10 +130,10 @@ def check(url):
     config = configuration()
     address = f"http://{LOOPBACK}:{config.port}"
     if not running() or not listening(config.port):
-        raise RuntimeError("LaunchAgent not running. Run start first.")
+        raise RuntimeError("Service not running. Run start first.")
     result = subprocess.run(
         [
-            "/usr/bin/curl",
+            "curl.exe" if sys.platform == "win32" else "curl",
             "-q",
             "--proxy",
             address,
@@ -190,7 +144,7 @@ def check(url):
             "--silent",
             "--show-error",
             "--output",
-            "/dev/null",
+            os.devnull,
             "--write-out",
             "HTTP %{http_code} | total %{time_total}s",
             url,
@@ -201,31 +155,24 @@ def check(url):
     )
     if result.returncode:
         raise RuntimeError(result.stderr.strip())
-    print(f"{address} → {config.interface} → {result.stdout}")
+    print(f"{address} -> {config.interface} -> {result.stdout}")
 
 
 def uninstall():
-    if not PLIST.exists() and not APP.exists():
+    if not APP.exists() and not startup.snapshot():
         print("Already removed.")
         return
-    if not (APP / ".env.example").is_file() or APP.is_symlink() or PLIST.is_symlink():
+    if not (APP / ".env.example").is_file() or APP.is_symlink():
         raise ValueError(f"Check installation at {APP}")
     stop()
-    PLIST.unlink(missing_ok=True)
-    for name in (
-        "wifi.py",
-        "relay.py",
-        ".env",
-        ".env.example",
-        "proxy.log",
-        "proxy.log.1",
-        "proxy.log.2",
-        "startup.log",
-    ):
+    startup.unregister()
+    for name in (*FILES, *LOGS, ".env"):
         (APP / name).unlink(missing_ok=True)
     cache = APP / "__pycache__"
     if cache.is_dir() and not cache.is_symlink():
-        for bytecode in cache.glob("relay.*.pyc"):
+        for bytecode in cache.glob("*.pyc"):
+            if bytecode.name.split(".")[0] + ".py" not in FILES:
+                continue
             bytecode.unlink()
         if not any(cache.iterdir()):
             cache.rmdir()
@@ -237,19 +184,26 @@ def uninstall():
 def main():
     parser = argparse.ArgumentParser(description="Wi-Fi Direct Proxy for macOS")
     actions = parser.add_subparsers(dest="action", required=True)
-    actions.add_parser("install").add_argument("--port", type=int)
+    installer = actions.add_parser("install")
+    installer.add_argument("--port", type=int)
+    installer.add_argument("--interface", help="Interface name or Windows ifIndex")
     actions.add_parser("check").add_argument(
         "url", nargs="?", default="https://example.com/"
     )
     for action in ("run", "status", "start", "stop", "restart", "uninstall"):
         actions.add_parser(action)
     args = parser.parse_args()
-    if sys.platform != "darwin" or os.geteuid() == 0 or sys.version_info < (3, 9):
-        parser.error("Use Python 3.9+ on macOS as a regular user, without sudo.")
+    if sys.platform not in ("darwin", "linux", "win32") or sys.version_info < (3, 9):
+        parser.error("Use Python 3.9+ on macOS, Linux or Windows.")
+    if sys.platform != "win32" and os.geteuid() == 0:
+        parser.error("Run as a regular user without sudo.")
     if args.action == "install":
-        install(args.port)
+        install(args.port, args.interface)
     elif args.action == "run":
-        serve(Config.read(ROOT / ".env"), LOG if ROOT == APP else None)
+        path = ROOT / ".env"
+        if ROOT != APP and not path.exists():
+            path = ROOT / ".env.example"
+        serve(Config.read(path), LOG if ROOT == APP else None)
     elif args.action == "uninstall":
         uninstall()
     elif args.action == "check":
