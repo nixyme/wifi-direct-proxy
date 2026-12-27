@@ -1,6 +1,8 @@
-# Wi-Fi Direct Proxy · 应用直连助手
+# Wi-Fi Direct Proxy · VPN 常开，指定应用走 Wi-Fi 直连
 
-**Windows 10/11 · Linux · macOS** ｜ [手动安装](#1-安装) · [代理设置](#2-只改需要直连的应用) · [管理与卸载](#自启动与日常管理)
+**语音转写卡在连接中，网盘下载反复超时？** 给出问题的应用填一个本机 HTTP 代理地址，让它的请求走 Wi-Fi。VPN 保持连接，其他应用沿用原有网络规则。
+
+**Windows 10/11 · Linux · macOS** ｜ [项目官网](https://nixyme.github.io/wifi-direct-proxy/) · [English](README.en.md) · [下载最新版](https://github.com/nixyme/wifi-direct-proxy/releases/latest) · [手动安装](#1-安装) · [代理设置](#2-只改需要直连的应用)
 
 ## 用 Codex 自动安装并启动
 
@@ -15,17 +17,19 @@
 4. 验证成功后，给我一个可以直接复制到应用里的完整 HTTP 代理地址，注明账号和密码留空，并告诉我如何暂停和恢复服务。
 ```
 
-## 为什么要给应用单独选出口
+## VPN 分流怎么用？以闪电说为例
 
 ![指定应用通过本机 HTTP 代理走 Wi-Fi，其他应用沿用原有网络规则](docs/routes.png)
 
-**VPN 一直开着，语音输入却时好时坏？** 如果关掉 VPN 就能恢复，可以只给出问题的应用换一条连接路径。这个小工具在电脑上启动一个本机 HTTP 代理，把应用交给它的 TCP 连接绑定到 Wi-Fi 网卡。其他应用继续使用原来的网络设置。
+在应用中选择手动代理，填入 `http://127.0.0.1:18763`。代理把应用交给它的 TCP 连接绑定到 Wi-Fi 网卡。应用需要支持 HTTP 代理，强制全局隧道可能限制直连。
 
-项目源自一次闪电说的故障排查。语音服务偶尔卡在 TLS 握手，录完一句话却等不到文字。把闪电说的手动代理指向本机后，火山语音、DeepSeek 和小米 MiMo 都完成了实际转写。这个案例使用的是项目的前身。[查看适用场景与实测数据](#效果如何)
+项目源自一次闪电说的故障排查。语音服务偶尔卡在 TLS 握手，录完一句话却等不到文字。把闪电说的手动代理指向本机后，火山语音、DeepSeek 和小米 MiMo 都完成了实际转写。这个案例使用的是项目的前身。[查看适用场景与实测数据](#wi-fi-直连会更快吗)
 
 ## 三步开始
 
 ### 1. 安装
+
+按系统查看图文步骤和故障排查方法。[Windows 应用分流](https://nixyme.github.io/wifi-direct-proxy/windows/) · [Linux 绑定无线网卡](https://nixyme.github.io/wifi-direct-proxy/linux/) · [macOS 语音转写直连](https://nixyme.github.io/wifi-direct-proxy/macos/)
 
 连接 Wi-Fi，准备 [Python 3.9+](https://www.python.org/downloads/) 和 curl。用普通用户运行，无需安装 Python 第三方包。
 
@@ -75,7 +79,7 @@ python3 wifi.py check
 
 请求时出现 `connected CONNECT` 或 `connected HTTP`，说明代理已建立连接。核对 `interface` 是否是你的 Wi-Fi 网卡。日志中的 `setup_ms` 是 DNS 查询和 TCP 建连耗时，完整转写时间还取决于服务端。
 
-## 效果如何
+## Wi-Fi 直连会更快吗？
 
 ![百度原路径 164.7 毫秒，Wi-Fi 代理 91.3 毫秒。example.com 原路径 296.9 毫秒，Wi-Fi 代理 1042.8 毫秒](docs/benchmark.png)
 

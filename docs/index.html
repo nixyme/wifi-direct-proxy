@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VPN 分流，让指定应用走 Wi-Fi 直连 | Wi-Fi Direct Proxy</title>
+  <meta name="description" content="VPN 常开时，语音转写或下载总是超时？用开源本地 HTTP 代理为单个应用指定 Wi-Fi 网卡。支持 Windows、Linux、macOS、登录自启动和连接测速。">
+  <link rel="canonical" href="https://nixyme.github.io/wifi-direct-proxy/">
+  <link rel="alternate" hreflang="zh-CN" href="https://nixyme.github.io/wifi-direct-proxy/">
+  <link rel="alternate" hreflang="en" href="https://nixyme.github.io/wifi-direct-proxy/en/">
+  <link rel="alternate" hreflang="x-default" href="https://nixyme.github.io/wifi-direct-proxy/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Wi-Fi Direct Proxy">
+  <meta property="og:title" content="VPN 分流，让指定应用走 Wi-Fi 直连">
+  <meta property="og:description" content="VPN 常开时，语音转写或下载总是超时？用开源本地 HTTP 代理为单个应用指定 Wi-Fi 网卡。支持 Windows、Linux、macOS、登录自启动和连接测速。">
+  <meta property="og:url" content="https://nixyme.github.io/wifi-direct-proxy/">
+  <meta property="og:image" content="https://nixyme.github.io/wifi-direct-proxy/routes.png">
+  <meta property="og:image:alt" content="VPN 常开，指定应用走 Wi-Fi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Wi-Fi Direct Proxy","url":"https://nixyme.github.io/wifi-direct-proxy/","description":"VPN 常开时，语音转写或下载总是超时？用开源本地 HTTP 代理为单个应用指定 Wi-Fi 网卡。支持 Windows、Linux、macOS、登录自启动和连接测速。","inLanguage":"zh-CN","applicationCategory":"UtilitiesApplication","operatingSystem":"Windows 10/11, Linux, macOS","isAccessibleForFree":true,"offers":{"@type":"Offer","price":0,"priceCurrency":"USD"},"downloadUrl":"https://github.com/nixyme/wifi-direct-proxy/releases/latest","license":"https://github.com/nixyme/wifi-direct-proxy/blob/main/LICENSE","softwareVersion":"1.1.0","image":"https://nixyme.github.io/wifi-direct-proxy/routes.png"}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://nixyme.github.io/wifi-direct-proxy/">Wi-Fi Direct Proxy</a>
+  <nav aria-label="主导航">
+    <a href="https://nixyme.github.io/wifi-direct-proxy/#install">安装指南</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy">GitHub</a>
+    <a href="https://nixyme.github.io/wifi-direct-proxy/en/" lang="en">English</a>
+  </nav>
+</header>
+<main>
+  <div class="hero">
+    <h1>VPN 常开，让指定应用走 Wi-Fi</h1>
+    <p>语音转写卡住了，下载又超时？只给出问题的应用换条线路。Wi-Fi Direct Proxy 把它的 HTTP 和 HTTPS 请求交给无线网卡，其他应用沿用原有网络规则。</p>
+    <div class="buttons"><a class="btn" href="#install">按系统安装</a><a class="btn secondary" href="https://github.com/nixyme/wifi-direct-proxy#用-codex-自动安装并启动">用 Codex 自动安装</a></div>
+  </div>
+  <img src="routes.png" width="1440" height="540" alt="指定应用通过 127.0.0.1:18763 走 Wi-Fi，其他应用沿用原有出口">
+  <section id="install">
+    <h2>选择你的操作系统</h2>
+    <p>免费开源，使用 Python 3.9+ 和 curl。安装后自动识别 Wi-Fi 网卡，随当前用户登录启动。</p>
+    <div class="grid">
+      <a href="windows/"><strong>Windows 10/11</strong><span>任务计划程序 · PowerShell</span></a>
+      <a href="linux/"><strong>Linux</strong><span>systemd 用户服务 · 前台运行</span></a>
+      <a href="macos/"><strong>macOS</strong><span>LaunchAgent · 终端</span></a>
+    </div>
+  </section>
+  <section>
+    <h2>应用里只需填一个地址</h2>
+    <p>在手动代理设置中选择 HTTP，填入 <code>http://127.0.0.1:18763</code>，账号密码留空。只修改需要直连的应用。若安装时换了端口，以安装结果为准。</p>
+    <img src="settings.png" loading="lazy" width="1440" height="540" alt="手动代理示例，HTTP 类型，主机 127.0.0.1，端口 18763">
+  </section>
+  <section>
+    <h2>换条线路能解决什么问题？</h2>
+    <p>这个项目始于闪电说的一次故障。VPN 开着时，录音结束后等不到文字。让语音服务走 Wi-Fi 后，火山语音、DeepSeek 和小米 MiMo 都完成了转写。</p>
+    <p>同一台 Mac 的对照测试中，百度的请求耗时中位数缩短了约 45%，而 example.com 变慢了。用项目里的 <code>benchmark.py</code> 比较你的目标网站，再决定是否保留设置。</p>
+    <img src="benchmark.png" width="1440" height="580" loading="lazy" alt="百度请求耗时中位数从 164.7 降到 91.3 毫秒，example.com 从 296.9 升到 1042.8 毫秒">
+  </section>
+  <section>
+    <h2>常见问题</h2>
+    <details><summary>哪些应用可以使用？</summary><p>提供 HTTP 代理设置的应用，例如闪电说、百度网盘和 Audio Jam。应用提交到代理的所有 TCP 请求都会走指定网卡。仅支持 SOCKS 的应用和 UDP 流量需要其他方式。</p></details>
+    <details><summary>它和 VPN 的应用分流有什么区别？</summary><p>VPN 分流通常在 VPN 客户端中选应用。这里在目标应用中填写本机代理地址，代理把连接绑定到无线网卡。强制全局隧道或断网保护可能阻止直连，请遵循所在网络的使用规则。</p></details>
+    <details><summary>代理会读取 HTTPS 内容吗？</summary><p>HTTPS 使用 CONNECT 隧道，由应用和网站完成加密。代理只监听本机回环地址。默认通过阿里公共 DNS 查询域名，连接日志默认隐藏域名。</p></details>
+  </section>
+</main>
+<footer>
+  <span>Wi-Fi Direct Proxy · MIT</span>
+  <nav aria-label="项目链接">
+    <a href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">最新版本</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/issues">问题反馈</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/actions">测试记录</a>
+  </nav>
+</footer>
+</body>
+</html>

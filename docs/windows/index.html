@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windows 怎么让指定应用绕过 VPN？ | Wi-Fi Direct Proxy</title>
+  <meta name="description" content="在 Windows 10 或 11 上用本地 HTTP 代理实现应用分流。使用 PowerShell 查看 Wi-Fi 网卡编号，设置登录自启动，验证应用直连。">
+  <link rel="canonical" href="https://nixyme.github.io/wifi-direct-proxy/windows/">
+
+  <meta property="og:type" content="article">
+  <meta property="og:site_name" content="Wi-Fi Direct Proxy">
+  <meta property="og:title" content="Windows 怎么让指定应用绕过 VPN？">
+  <meta property="og:description" content="在 Windows 10 或 11 上用本地 HTTP 代理实现应用分流。使用 PowerShell 查看 Wi-Fi 网卡编号，设置登录自启动，验证应用直连。">
+  <meta property="og:url" content="https://nixyme.github.io/wifi-direct-proxy/windows/">
+  <meta property="og:image" content="https://nixyme.github.io/wifi-direct-proxy/routes.png">
+  <meta property="og:image:alt" content="VPN 常开，指定应用走 Wi-Fi">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="stylesheet" href="../style.css">
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","name":"Windows 怎么让指定应用绕过 VPN？","url":"https://nixyme.github.io/wifi-direct-proxy/windows/","description":"在 Windows 10 或 11 上用本地 HTTP 代理实现应用分流。使用 PowerShell 查看 Wi-Fi 网卡编号，设置登录自启动，验证应用直连。","inLanguage":"zh-CN","headline":"Windows 怎么让指定应用绕过 VPN？","author":{"@type":"Person","name":"nixyme","url":"https://github.com/nixyme"}}</script>
+</head>
+<body>
+<header>
+  <a class="brand" href="https://nixyme.github.io/wifi-direct-proxy/">Wi-Fi Direct Proxy</a>
+  <nav aria-label="主导航">
+    <a href="https://nixyme.github.io/wifi-direct-proxy/#install">安装指南</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy">GitHub</a>
+    <a href="https://nixyme.github.io/wifi-direct-proxy/en/" lang="en">English</a>
+  </nav>
+</header>
+<main>
+<article>
+  <div class="hero">
+    <h1>Windows 怎么让指定应用绕过 VPN？</h1>
+    <p>在 Windows 10 或 11 上用本地 HTTP 代理实现应用分流。使用 PowerShell 查看 Wi-Fi 网卡编号，设置登录自启动，验证应用直连。</p>
+    <div class="buttons"><a class="btn" href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">下载最新版</a><a class="btn secondary" href="https://github.com/nixyme/wifi-direct-proxy#用-codex-自动安装并启动">用 Codex 安装</a></div>
+  </div>
+  <section>
+    <h2>在 Windows 10/11 上安装本地代理</h2>
+    <p>连接 Wi-Fi，准备 Python 3.9+ 和 curl。下载源码 ZIP，解压后在项目目录打开 PowerShell，以普通用户运行。</p>
+    <pre><code>py -3 wifi.py install
+py -3 wifi.py check</code></pre>
+    <p>任务计划程序会创建以 WiFiDirectProxy- 开头的当前用户任务。若没有 py 命令，试用 python 替代 py -3。</p>
+    <p>如果默认端口 18763 已被占用，在安装命令后加 <code>--port 18764</code>，并在应用中填写新端口。</p>
+  </section>
+  <section>
+    <h2>如何选择无线网卡？</h2>
+    <p>默认自动识别 Wi-Fi。找不到网卡或有多个可用网卡时，先运行下面的命令。查看无线网卡的 ifIndex，例如 12。</p>
+    <pre><code>Get-NetAdapter -Physical</code></pre>
+    <p>把示例值换成实际值，再执行安装命令。</p>
+    <pre><code>py -3 wifi.py install --interface 12</code></pre>
+  </section>
+  <section id="settings">
+    <h2>只给需要直连的应用设置 HTTP 代理</h2>
+    <p>在应用的网络设置里选择手动代理。即使访问 HTTPS 网站，类型也选 HTTP。账号密码留空。只有一个输入框时，填 <code>http://127.0.0.1:18763</code>，端口以安装结果为准。</p>
+    <img src="../settings.png" alt="应用手动代理填写示例，HTTP，地址 127.0.0.1，端口 18763" width="1440" height="540">
+    <p>在应用中发起一次请求，再运行 <code>py -3 wifi.py status</code>。打开输出中的日志文件，核对连接记录里的 <code>interface</code>。代理只处理提交给它的 TCP 请求。VPN 的强制隧道可能限制直连。</p>
+  </section>
+  <section>
+    <h2>连接失败怎么排查？</h2>
+    <p>在任务计划程序中检查任务的上次运行结果，确认已启用任务计划程序和 PowerShell 的 NetAdapter 模块。</p>
+    <p>若代理已启动但访问超时，先检查 Wi-Fi，再用 <code>py -3 wifi.py check</code> 测试公网地址。内网域名可能无法通过默认公共 DNS 解析。无法直连的应用可以恢复原代理设置。</p>
+    <p>暂停用 <code>py -3 wifi.py stop</code>，恢复用 <code>py -3 wifi.py start</code>。卸载前先恢复应用原有网络设置，再运行 <code>py -3 wifi.py uninstall</code>。</p>
+    <a href="../#install">查看其他系统的安装指南</a>
+  </section>
+</article>
+</main>
+<footer>
+  <span>Wi-Fi Direct Proxy · MIT</span>
+  <nav aria-label="项目链接">
+    <a href="https://github.com/nixyme/wifi-direct-proxy/releases/latest">最新版本</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/issues">问题反馈</a>
+    <a href="https://github.com/nixyme/wifi-direct-proxy/actions">测试记录</a>
+  </nav>
+</footer>
+</body>
+</html>
