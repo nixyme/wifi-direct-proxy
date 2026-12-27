@@ -5,6 +5,7 @@ from pathlib import Path
 import plistlib
 import subprocess
 import sys
+import time
 
 from network import powershell
 
@@ -170,6 +171,11 @@ def stop():
             systemctl("stop", DEFINITION.name)
     elif running():
         launch("bootout", f"gui/{os.getuid()}/{LABEL}")
+        deadline = time.monotonic() + 5
+        while running():
+            if time.monotonic() >= deadline:
+                raise RuntimeError("LaunchAgent did not unload")
+            time.sleep(0.1)
 
 
 def unregister():

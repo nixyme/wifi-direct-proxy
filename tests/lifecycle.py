@@ -1,8 +1,10 @@
 """Run the real service lifecycle on a clean CI runner using its loopback adapter."""
 
+import http.server
 import socket
 import subprocess
 import sys
+import threading
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,6 +28,15 @@ def main():
     command("install", "--interface", interface, "--port", str(port))
     try:
         command("status")
+        with http.server.ThreadingHTTPServer(
+            ("127.0.0.1", 0), http.server.SimpleHTTPRequestHandler
+        ) as origin:
+            worker = threading.Thread(target=origin.serve_forever, daemon=True)
+            worker.start()
+            try:
+                command("check", f"http://127.0.0.1:{origin.server_port}/README.md")
+            finally:
+                origin.shutdown()
         command("stop")
         if startup.running():
             raise RuntimeError("Service did not stop")
