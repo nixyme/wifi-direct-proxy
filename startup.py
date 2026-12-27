@@ -45,7 +45,7 @@ def task(script, **values):
         r"""
         $sid = [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
         $name = "WiFiDirectProxy-$sid"
-        $task = Get-ScheduledTask -TaskPath '\' -TaskName $name -ErrorAction SilentlyContinue
+        $task = Get-ScheduledTask -TaskPath '\' | Where-Object { $_.TaskName -eq $name }
     """
         + script,
         **values,

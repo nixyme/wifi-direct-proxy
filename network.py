@@ -1,5 +1,6 @@
 """Interface selection and socket binding for the supported operating systems."""
 
+import base64
 import os
 from pathlib import Path
 import re
@@ -14,19 +15,32 @@ def powershell(script, **values):
         Path(os.environ["SystemRoot"])
         / "System32/WindowsPowerShell/v1.0/powershell.exe"
     )
-    return subprocess.check_output(
+    source = (
+        "[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); $ErrorActionPreference = 'Stop'; "
+        + script
+        + "\nexit 0"
+    )
+    encoded = base64.b64encode(source.encode("utf-16-le")).decode("ascii")
+    result = subprocess.run(
         [
             str(executable),
             "-NoProfile",
             "-NonInteractive",
-            "-Command",
-            "$ErrorActionPreference = 'Stop'; " + script,
+            "-EncodedCommand",
+            encoded,
         ],
         env={**os.environ, **values},
         timeout=20,
-        text=True,
+        capture_output=True,
+        encoding="utf-8",
+        errors="replace",
         creationflags=subprocess.CREATE_NO_WINDOW,
-    ).strip()
+    )
+    if result.returncode:
+        raise RuntimeError(
+            result.stderr.strip() or f"PowerShell failed ({result.returncode})"
+        )
+    return result.stdout.strip()
 
 
 def wifi_interface():
