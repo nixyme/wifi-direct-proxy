@@ -1,5 +1,20 @@
 # Wi-Fi Direct Proxy · Mac 应用直连助手
 
+## 用 Codex 自动安装并启动
+
+在要使用代理的 **Mac 上打开 Codex 桌面版或 CLI**，选择本机工作目录，把下面整段复制到对话中发送。无需提前下载项目。安装完成后，把 Codex 返回的地址填进[应用的手动代理设置](#2-只改需要直连的应用)。
+
+```text
+请在这台 Mac 上帮我安装并启动 Wi-Fi Direct Proxy，设置为当前用户登录后自动运行。请直接执行和验证，遇到需要我授权的操作时再提示我。
+
+1. 检查 macOS、Wi-Fi 连接和 Python 3.9+。从 https://github.com/nixyme/wifi-direct-proxy 获取最新正式版，使用独立目录，避免覆盖已有文件。先读 README 和安装脚本。
+2. 保持 VPN 连接，不改系统或其他应用的代理设置，不用 sudo。若本项目已安装，保留已有配置并启动服务。首次安装时运行 python3 wifi.py install。若 18763 已被占用，保留原服务，选一个空闲端口并用 --port 指定。
+3. 运行 python3 wifi.py status 和 python3 wifi.py check，核对服务状态、实际端口、Wi-Fi 网卡和网站响应。若失败，检查日志并尝试修复。仍无法启动时，告诉我具体原因和需要我做的操作。
+4. 验证成功后，给我一个可以直接复制到应用里的完整 HTTP 代理地址，注明账号和密码留空，并告诉我如何暂停和恢复服务。
+```
+
+## 为什么要给应用单独选出口
+
 ![指定应用通过本机 HTTP 代理走 Wi-Fi，其他应用沿用原有网络规则](docs/routes.png)
 
 **VPN 一直开着，语音输入却时好时坏？** 如果关掉 VPN 就能恢复，可以只给出问题的应用换一条连接路径。这个小工具在 Mac 上启动一个本机 HTTP 代理，把应用交给它的 TCP 连接绑定到 Wi-Fi 网卡。其他应用继续使用原来的网络设置。
@@ -12,10 +27,10 @@
 
 需要一台已连接 Wi-Fi 的 Mac 和 Python 3.9 或更高版本。先在终端运行 `python3 --version`。没有 Python 时可从 [Python 官网](https://www.python.org/downloads/macos/) 安装。工具只用标准库和 macOS 自带的命令，无需 sudo。
 
-[下载 v1.0.0 ZIP](https://github.com/nixyme/wifi-direct-proxy/archive/refs/tags/v1.0.0.zip) 并解压。打开终端，输入 `cd `（末尾留一个空格），把解压后的文件夹拖进终端，按回车。也可以用 Git 获取同一版本。
+[下载 v1.0.1 ZIP](https://github.com/nixyme/wifi-direct-proxy/archive/refs/tags/v1.0.1.zip) 并解压。打开终端，输入 `cd `（末尾留一个空格），把解压后的文件夹拖进终端，按回车。也可以用 Git 获取同一版本。
 
 ```sh
-git clone --branch v1.0.0 https://github.com/nixyme/wifi-direct-proxy.git
+git clone --branch v1.0.1 https://github.com/nixyme/wifi-direct-proxy.git
 cd wifi-direct-proxy
 ```
 
